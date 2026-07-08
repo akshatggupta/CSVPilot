@@ -6,8 +6,15 @@ export default function ImportResults({ jobId, results, backendUrl, onReset }) {
   const { importedCount, skippedCount, totalCount } = results;
 
   const downloadJson = () => {
+    // Robust URL sanitization
+    let cleanBase = backendUrl.trim().replace(/\/+$/, "");
+    if (cleanBase.endsWith("/api/import")) {
+      cleanBase = cleanBase.substring(0, cleanBase.length - "/api/import".length);
+    }
+    const downloadUrl = `${cleanBase}/api/import/download/${jobId}`;
+    
     // Navigate directly to the streaming download endpoint to bypass frontend JS memory
-    window.location.href = `${backendUrl}/api/import/download/${jobId}`;
+    window.location.href = downloadUrl;
   };
 
   return (

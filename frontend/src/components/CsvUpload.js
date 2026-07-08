@@ -27,7 +27,14 @@ export default function CsvUpload({ onUploadSuccess, backendUrl }) {
       formData.append("file", file);
 
       try {
-        const response = await fetch(`${backendUrl}/api/import/upload`, {
+        // Robust URL sanitization
+        let cleanBase = backendUrl.trim().replace(/\/+$/, "");
+        if (cleanBase.endsWith("/api/import")) {
+          cleanBase = cleanBase.substring(0, cleanBase.length - "/api/import".length);
+        }
+        const uploadUrl = `${cleanBase}/api/import/upload`;
+
+        const response = await fetch(uploadUrl, {
           method: "POST",
           body: formData,
         });

@@ -34,7 +34,13 @@ export default function ImportProgress({ jobId, backendUrl, onComplete, onCancel
 
     const pollStatus = async () => {
       try {
-        const res = await fetch(`${backendUrl}/api/import/status/${jobId}`);
+        let cleanBase = backendUrl.trim().replace(/\/+$/, "");
+        if (cleanBase.endsWith("/api/import")) {
+          cleanBase = cleanBase.substring(0, cleanBase.length - "/api/import".length);
+        }
+        const statusUrl = `${cleanBase}/api/import/status/${jobId}`;
+
+        const res = await fetch(statusUrl);
         if (!res.ok) throw new Error("Failed to poll status from server.");
 
         const data = await res.json();
@@ -88,7 +94,13 @@ export default function ImportProgress({ jobId, backendUrl, onComplete, onCancel
     if (!window.confirm("Are you sure you want to cancel the streaming process? Unsaved lines will be discarded.")) return;
 
     try {
-      await fetch(`${backendUrl}/api/import/cancel/${jobId}`, { method: "POST" });
+      let cleanBase = backendUrl.trim().replace(/\/+$/, "");
+      if (cleanBase.endsWith("/api/import")) {
+        cleanBase = cleanBase.substring(0, cleanBase.length - "/api/import".length);
+      }
+      const cancelUrl = `${cleanBase}/api/import/cancel/${jobId}`;
+
+      await fetch(cancelUrl, { method: "POST" });
       onCancel();
     } catch (err) {
       console.error("Cancel failed:", err);

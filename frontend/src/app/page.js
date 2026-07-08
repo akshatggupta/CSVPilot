@@ -25,7 +25,13 @@ export default function Home() {
   const handleConfirmImport = async () => {
     try {
       // Trigger backend background stream processor job
-      const response = await fetch(`${BACKEND_URL}/api/import/start`, {
+      let cleanBase = BACKEND_URL.trim().replace(/\/+$/, "");
+      if (cleanBase.endsWith("/api/import")) {
+        cleanBase = cleanBase.substring(0, cleanBase.length - "/api/import".length);
+      }
+      const startUrl = `${cleanBase}/api/import/start`;
+
+      const response = await fetch(startUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileId: fileData.fileId, useMock }),
